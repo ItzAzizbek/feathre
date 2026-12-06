@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Feathre: a small local database for your own projects</title>
+  <meta name="description" content="Feathre is a local database service for your own projects. One Node process, SQLite underneath, a dashboard on localhost:4477 and an HTTP API any project can use.">
+  <meta name="theme-color" content="#061418">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23F26B21' d='M20 4C13 3.5 7 7.5 6 14l-.6 4.6L10 18c6.5-1 10.5-7 10-14z'/%3E%3Cpath d='M3.5 20.5 8 16' stroke='%23F26B21' stroke-width='1.8' stroke-linecap='round'/%3E%3Cpath d='M8 16l7.5-7.5' stroke='%23fff' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script>document.documentElement.classList.add('js');</script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-feather" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M20 4C13 3.5 7 7.5 6 14l-.6 4.6L10 18c6.5-1 10.5-7 10-14z"/>
+      <path d="M3.5 20.5 8 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="m8 16 7.5-7.5" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-copy" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5"/></g></symbol>
+    <symbol id="i-check" viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-database" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4"/><path d="M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></g></symbol>
+    <symbol id="i-table" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="10" rx="2"/><path d="M2 6.5h12M6 6.5V13"/></g></symbol>
+    <symbol id="i-terminal" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="2.5" width="13" height="11" rx="2.5"/><path d="M4.5 6 7 8l-2.5 2M8.5 10h3"/></g></symbol>
+    <symbol id="i-link" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6.8 9.2a3 3 0 0 0 4.2 0l1.8-1.8a3 3 0 0 0-4.2-4.2l-.6.6"/><path d="M9.2 6.8a3 3 0 0 0-4.2 0L3.2 8.6a3 3 0 0 0 4.2 4.2l.6-.6"/></g></symbol>
+    <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-search" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></g></symbol>
+    <symbol id="i-refresh" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8a5 5 0 1 1-1.5-3.5"/><path d="M13 2.5v3h-3"/></g></symbol>
+    <symbol id="i-chevrons" viewBox="0 0 16 16"><path d="m5 6.5 3-3 3 3M5 9.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-key" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="10.5" r="2.5"/><path d="M7.3 8.7 13 3M10.8 5.2l1.7 1.7"/></g></symbol>
+    <symbol id="i-play" viewBox="0 0 16 16"><path d="M5 3.5v9l7-4.5z" fill="currentColor"/></symbol>
+    <symbol id="i-left" viewBox="0 0 16 16"><path d="M10 3.5 5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-right" viewBox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 16 16"><path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h3L8 4.5h4.5A1.5 1.5 0 0 1 14 6v5.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 16 16"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="10" height="7" rx="2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></g></symbol>
+  </svg>
+
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav" data-theme="dark">
+    <a class="brand" href="#top" aria-label="Feathre, back to top">
+      <svg class="feather" width="22" height="22" aria-hidden="true"><use href="#i-feather"/></svg>
+      <span>Feathre</span>
+    </a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#dashboard">Dashboard</a>
+      <a href="#inside">Inside</a>
+      <a href="#api">API</a>
+    </nav>
+    <a class="btn nav-cta" href="#start">Run it</a>
+  </header>
+
+  <main id="main">
+
+    <!-- Hero: glyph field with the feather revealed in it -->
+    <section class="hero" id="top" data-theme="dark">
+      <canvas class="hero-field" aria-hidden="true"></canvas>
+      <div class="hero-scrim" aria-hidden="true"></div>
+      <div class="hero-inner">
+        <h1 class="hero-title" data-decode="hero">A small database for your own projects.</h1>
+        <p class="hero-lede">Feathre is one Node process with SQLite underneath. Make tables in a dashboard, use them over HTTP from any project on your machine, and keep each database as a plain file.</p>
+        <div class="hero-actions">
+          <a class="btn btn-light btn-large" href="#start">Run it</a>
+          <div class="cmd">
+            <code><span class="cmd-prompt" aria-hidden="true">$</span> npx feathre</code>
+            <button class="copy" type="button" data-copy="npx feathre" aria-label="Copy npx feathre">
+              <svg width="16" height="16" aria-hidden="true"><use href="#i-copy"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="hero-meta">
+        <span><i class="dot" aria-hidden="true"></i>Listens on 127.0.0.1:4477</span>
+        <span>v0.1.0 · Node 24 or newer</span>
+      </div>
+    </section>
+
+    <!-- Rift: the dark statement tears open onto the dashboard -->
+    <section class="rift" id="dashboard" data-theme="light" aria-labelledby="dash-title">
+      <div class="rift-stage">
+        <div class="rift-under">
+          <div class="dash-intro">
+            <h2 id="dash-title" data-decode="manual">See your data. Change it in place.</h2>
+            <p>Browse rows, sort and search them, double-click a cell to edit it, and run SQL in the console. The dashboard is plain HTML, CSS and JavaScript, served by the same process.</p>
+          </div>
+
+          <div class="dash" role="img" aria-label="The Feathre dashboard with the todos table of a database called my-app open">
+            <div class="dash-chrome"><span class="dash-url">localhost:4477</span></div>
+            <div class="dash-app">
+              <div class="d-side">
+                <div class="d-brand"><svg class="feather" width="18" height="18"><use href="#i-feather"/></svg>Feathre</div>
+                <div class="d-switch">
+                  <svg class="d-ico teal" width="16" height="16"><use href="#i-database"/></svg>
+                  <span>my-app</span>
+                  <svg class="d-ico mute" width="14" height="14"><use href="#i-chevrons"/></svg>
+                </div>
+                <div class="d-head"><span>Tables</span><svg width="14" height="14"><use href="#i-plus"/></svg></div>
+                <div class="d-item on"><svg width="16" height="16"><use href="#i-table"/></svg><span>todos</span><em>128</em></div>
+                <div class="d-item"><svg width="16" height="16"><use href="#i-table"/></svg><span>projects</span><em>12</em></div>
+                <div class="d-item"><svg width="16" height="16"><use href="#i-table"/></svg><span>tags</span><em>9</em></div>
+                <div class="d-head"><span>Tools</span></div>
+                <div class="d-item"><svg width="16" height="16"><use href="#i-terminal"/></svg><span>SQL Console</span></div>
+                <div class="d-item"><svg width="16" height="16"><use href="#i-link"/></svg><span>Connect</span></div>
+                <div class="d-fill"></div>
+                <div class="d-foot"><i class="dot"></i>localhost:4477<span>v0.1.0</span></div>
+              </div>
+              <div class="d-main">
+                <div class="d-toolbar">
+                  <div class="d-titles"><strong>todos</strong><span>128 rows · 5 columns</span></div>
+                  <div class="d-seg"><span class="on">Data</span><span>Structure</span></div>
+                  <div class="d-search"><svg width="14" height="14"><use href="#i-search"/></svg>Search</div>
+                  <span class="d-btn d-icon"><svg width="16" height="16"><use href="#i-refresh"/></svg></span>
+                  <span class="d-btn d-primary"><svg width="14" height="14"><use href="#i-plus"/></svg>Add Row</span>
+                </div>
+                <div class="d-grid-wrap">
+                  <table class="d-grid">
+                    <thead>
+                      <tr>
+                        <th class="ck"><i class="box"></i></th>
+                        <th><svg class="key" width="13" height="13"><use href="#i-key"/></svg><b>id</b><em>integer</em></th>
+                        <th><b>title</b><em>text</em></th>
+                        <th><b>done</b><em>boolean</em></th>
+                        <th class="opt"><b>priority</b><em>integer</em></th>
+                        <th class="opt2"><b>created_at</b><em>datetime</em></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr><td class="ck"><i class="box"></i></td><td>1</td><td>Sketch the schema</td><td class="v-done">1</td><td class="opt">2</td><td class="opt2">2026-11-28 09:14:02</td></tr>
+                      <tr><td class="ck"><i class="box"></i></td><td>2</td><td>Import last year’s invoices</td><td class="v-done">1</td><td class="opt">3</td><td class="opt2">2026-11-28 09:20:47</td></tr>
+                      <tr><td class="ck"><i class="box"></i></td><td>3</td><td>Write the export script</td><td class="v-done">0</td><td class="opt">2</td><td class="opt2">2026-11-29 16:02:11</td></tr>
+                      <tr><td class="ck"><i class="box"></i></td><td>4</td><td>Add a due date column</td><td class="v-done">0</td><td class="opt">1</td><td class="opt2">2026-12-01 11:47:30</td></tr>
+                      <tr><td class="ck"><i class="box"></i></td><td>5</td><td>Back up data/ before the move</td><td class="v-done">0</td><td class="opt">3</td><td class="opt2">2026-12-02 08:30:05</td></tr>
+                      <tr><td class="ck"><i class="box"></i></td><td>6</td><td>Try the client from Node</td><td class="v-done">1</td><td class="opt">1</td><td class="opt2">2026-12-03 21:05:39</td></tr>
+                      <tr><td class="ck"><i class="box"></i></td><td>7</td><td>Rename projects to clients</td><td class="v-done">0</td><td class="opt">2</td><td class="opt2">2026-12-04 10:12:58</td></tr>
+                      <tr><td class="ck"><i class="box"></i></td><td>8</td><td>Clean up the test rows</td><td class="v-done">0</td><td class="opt">1</td><td class="opt2">2026-12-06 18:40:16</td></tr>
+                      <tr><td class="ck"><i class="box"></i></td><td>9</td><td>Read rows from the CLI tool</td><td class="v-done">0</td><td class="opt">2</td><td class="opt2">2026-12-06 18:41:03</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="d-status">
+                  <span class="hint">Double-click a cell to edit</span>
+                  <span class="d-pager">
+                    <span class="d-btn d-icon off"><svg width="16" height="16"><use href="#i-left"/></svg></span>
+                    <span class="d-btn d-icon"><svg width="16" height="16"><use href="#i-right"/></svg></span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="rift-backing" aria-hidden="true"></div>
+        <div class="rift-piece rift-top">
+          <div class="rift-statement">
+            <p class="rift-caption">Run npx feathre, then open</p>
+            <p class="rift-address">localhost:4477</p>
+          </div>
+          <svg class="rift-edge" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path/></svg>
+        </div>
+        <div class="rift-piece rift-bottom" aria-hidden="true">
+          <div class="rift-statement">
+            <p class="rift-caption">Run npx feathre, then open</p>
+            <p class="rift-address">localhost:4477</p>
+          </div>
+          <svg class="rift-edge" viewBox="0 0 100 100" preserveAspectRatio="none"><path/></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Collage: the parts, assembled on scroll -->
+    <section class="inside" id="inside" data-theme="light" aria-labelledby="inside-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="inside-title" data-decode>Small on purpose.</h2>
+          <p>One process, one folder of SQLite files, one port on 127.0.0.1. Everything else is a dashboard and an HTTP API.</p>
+        </div>
+
+        <div class="collage">
+          <article class="tile t-console">
+            <div class="tile-visual">
+              <div class="v-console" aria-hidden="true">
+                <div class="vc-bar">
+                  <strong>SQL Console</strong>
+                  <span class="d-btn d-primary"><svg width="14" height="14"><use href="#i-play"/></svg>Run<kbd>⌘↵</kbd></span>
+                </div>
+<pre class="vc-editor"><code><span class="k">UPDATE</span> accounts <span class="k">SET</span> balance = balance - 40 <span class="k">WHERE</span> id = 1;
+<span class="k">UPDATE</span> accounts <span class="k">SET</span> balance = balance + 40 <span class="k">WHERE</span> id = 2;
+<span class="k">UPDATE</span> <span class="typo">acounts</span> <span class="k">SET</span> note = <span class="s">'moved'</span> <span class="k">WHERE</span> id = 1;</code></pre>
+                <div class="vc-error">
+                  <strong>The query didn’t run</strong>
+                  <code>Statement 3: no such table: acounts</code>
+                </div>
+                <div class="vc-after">
+                  <p>accounts, afterwards</p>
+                  <table>
+                    <thead><tr><th>id</th><th>balance</th><th>note</th></tr></thead>
+                    <tbody>
+                      <tr><td>1</td><td>100</td><td class="null">NULL</td></tr>
+                      <tr><td>2</td><td>20</td><td class="null">NULL</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+            <div class="tile-text">
+              <h3>Scripts run as one transaction</h3>
+              <p>Send several statements together, from the console or <code>POST /query</code>. When one fails, none of them apply, so both balances above stay as they were.</p>
+            </div>
+          </article>
+
+          <article class="tile t-term tile-ink">
+            <div class="tile-visual">
+<pre class="v-term" aria-label="Terminal output of npx feathre"><span class="t-dim">~</span> <span class="t-prompt">$</span> npx feathre
+
+  Feathre 0.1.0
+  Dashboard  <span class="t-link">http://localhost:4477</span>
+  Data       /Users/you/.feathre/data</pre>
+            </div>
+            <div class="tile-text">
+              <h3>One command to start</h3>
+              <p>Node 24 or newer runs it as it is, using the built-in <code>node:sqlite</code> module. <code>npm install -g feathre</code> adds a <code>feathre</code> command you can run from any folder.</p>
+            </div>
+          </article>
+
+          <article class="tile t-zero tile-teal">
+            <p class="v-zero" aria-hidden="true">0</p>
+            <div class="tile-text">
+              <h3>Dependencies</h3>
+              <p>Its package.json lists none. There is no build step either.</p>
+            </div>
+          </article>
+
+          <article class="tile t-file">
+            <div class="tile-visual">
+              <ul class="v-files" aria-label="Contents of the data folder">
+                <li class="dir"><svg width="16" height="16" aria-hidden="true"><use href="#i-folder"/></svg>~/.feathre/data/</li>
+                <li><svg width="16" height="16" aria-hidden="true"><use href="#i-database"/></svg>invoices.db<span>1.2 MB</span></li>
+                <li><svg width="16" height="16" aria-hidden="true"><use href="#i-database"/></svg>my-app.db<span>48 KB</span></li>
+                <li><svg width="16" height="16" aria-hidden="true"><use href="#i-database"/></svg>notes.db<span>12 KB</span></li>
+              </ul>
+            </div>
+            <div class="tile-text">
+              <h3>One file per database</h3>
+              <p>Each database is a <code>.db</code> file in <code>~/.feathre/data</code>. Any SQLite driver can open it directly.</p>
+            </div>
+          </article>
+
+          <article class="tile t-filter">
+            <div class="tile-visual">
+<pre class="v-url" aria-label="An example request URL with filters"><span class="m">GET</span> /api/db/my-app/tables/todos/rows
+  ?done=0
+  &amp;priority=<span class="op">gte</span>.3
+  &amp;title=<span class="op">like</span>.%25draft%25
+  &amp;order=id.desc
+  &amp;limit=20</pre>
+              <p class="v-ops" aria-label="Operators"><span>eq</span><span>neq</span><span>gt</span><span>gte</span><span>lt</span><span>lte</span><span>like</span><span>is</span></p>
+            </div>
+            <div class="tile-text">
+              <h3>Filters live in the URL</h3>
+              <p>Filter on any column, search across all of them, sort with <code>order</code> and page with <code>limit</code> and <code>offset</code>, up to 1,000 rows at a time.</p>
+            </div>
+          </article>
+
+          <article class="tile t-types">
+            <div class="tile-visual">
+              <div class="v-structure" aria-hidden="true">
+                <div class="vs-row"><svg class="key" width="16" height="16"><use href="#i-key"/></svg><b>id</b><span class="chip">integer</span><em>Primary key</em></div>
+                <div class="vs-row"><i></i><b>title</b><span class="chip">text</span><em>Required</em></div>
+                <div class="vs-row"><i></i><b>done</b><span class="chip">boolean</span><em>Default 0</em></div>
+                <div class="vs-row"><i></i><b>priority</b><span class="chip">integer</span><em>Default 1</em></div>
+              </div>
+              <p class="v-types" aria-label="Column types"><span>TEXT</span><span>INTEGER</span><span>REAL</span><span>BOOLEAN</span><span>DATE</span><span>DATETIME</span><span>JSON</span><span>NUMERIC</span><span>BLOB</span></p>
+            </div>
+            <div class="tile-text">
+              <h3>Nine column types</h3>
+              <p>Add and drop columns whenever you like. Leave out a primary key and Feathre adds an auto-incrementing <code>id</code> for you.</p>
+            </div>
+          </article>
+
+          <article class="tile t-lock tile-ink">
+            <div class="tile-visual">
+              <p class="v-host"><svg width="18" height="18" aria-hidden="true"><use href="#i-lock"/></svg>127.0.0.1</p>
+              <dl class="v-origins">
+                <div><dt>http://localhost:5173</dt><dd class="yes">answered</dd></div>
+                <div><dt>https://example.com</dt><dd class="no">refused</dd></div>
+              </dl>
+            </div>
+            <div class="tile-text">
+              <h3>Only this machine</h3>
+              <p>There are no passwords, so Feathre listens on 127.0.0.1 and only answers pages served from localhost. Allow other origins with <code>FEATHRE_ORIGINS</code>.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- API -->
+    <section class="api" id="api" data-theme="light" aria-labelledby="api-title">
+      <div class="wrap api-grid">
+        <div class="api-copy">
+          <h2 id="api-title" data-decode>Talk to it over HTTP.</h2>
+          <p>Any project on this machine can read and write without a driver. Use curl, <code>fetch</code>, or the small client that ships with Feathre.</p>
+          <p class="api-base"><span>Base URL</span><code>http://localhost:4477/api/db/&lt;database&gt;</code></p>
+          <ul class="endpoints">
+            <li><span class="m">GET</span><code>/tables</code><span>List tables with their columns and row counts</span></li>
+            <li><span class="m">POST</span><code>/tables</code><span>Create a table</span></li>
+            <li><span class="m">DELETE</span><code>/tables/&lt;table&gt;</code><span>Drop a table</span></li>
+            <li><span class="m">GET</span><code>/tables/&lt;table&gt;/rows</code><span>List rows</span></li>
+            <li><span class="m">POST</span><code>/tables/&lt;table&gt;/rows</code><span>Insert one row, or many in one go</span></li>
+            <li><span class="m">GET PATCH DELETE</span><code>/tables/&lt;table&gt;/rows/&lt;id&gt;</code><span>Read, update or delete one row</span></li>
+            <li><span class="m">POST</span><code>/query</code><span>Run SQL with parameters</span></li>
+          </ul>
+        </div>
+
+        <div class="code-panel">
+          <div class="code-head">
+            <div class="tabs" role="tablist" aria-label="Example language">
+              <button type="button" role="tab" id="tab-curl" aria-controls="panel-curl" aria-selected="true">curl</button>
+              <button type="button" role="tab" id="tab-js" aria-controls="panel-js" aria-selected="false" tabindex="-1">JavaScript</button>
+            </div>
+            <button class="copy" type="button" data-copy-target=".code-body:not([hidden]) pre" aria-label="Copy example">
+              <svg width="16" height="16" aria-hidden="true"><use href="#i-copy"/></svg>
+            </button>
+          </div>
+          <div class="code-body" role="tabpanel" id="panel-curl" aria-labelledby="tab-curl" tabindex="0">
+<pre><code><span class="c"># Create a database</span>
+<span class="k">curl</span> -X POST localhost:4477/api/db \
+  -H <span class="s">'Content-Type: application/json'</span> \
+  -d <span class="s">'{"name": "my-app"}'</span>
+
+<span class="c"># Create a table</span>
+<span class="k">curl</span> -X POST localhost:4477/api/db/my-app/tables \
+  -H <span class="s">'Content-Type: application/json'</span> \
+  -d <span class="s">'{"name": "todos", "columns": [
+        {"name": "title", "type": "TEXT", "notNull": true},
+        {"name": "done", "type": "BOOLEAN", "default": 0}
+      ]}'</span>
+
+<span class="c"># Add a row</span>
+<span class="k">curl</span> -X POST localhost:4477/api/db/my-app/tables/todos/rows \
+  -H <span class="s">'Content-Type: application/json'</span> \
+  -d <span class="s">'{"title": "Write the landing page"}'</span>
+
+<span class="c"># Read the unfinished ones</span>
+<span class="k">curl</span> <span class="s">'localhost:4477/api/db/my-app/tables/todos/rows?done=0'</span></code></pre>
+          </div>
+          <div class="code-body" role="tabpanel" id="panel-js" aria-labelledby="tab-js" tabindex="0" hidden>
+<pre><code><span class="k">import</span> { connect } <span class="k">from</span> <span class="s">'http://localhost:4477/client.js'</span>;
+
+<span class="k">const</span> db = connect(<span class="s">'my-app'</span>);
+<span class="k">const</span> todos = db.table(<span class="s">'todos'</span>);
+
+<span class="k">const</span> { rows, total } = <span class="k">await</span> todos.list({
+  where: { done: 0 },
+  order: <span class="s">'id.desc'</span>,
+  limit: 20,
+});
+
+<span class="k">const</span> row = <span class="k">await</span> todos.insert({ title: <span class="s">'Hello'</span> });
+<span class="k">await</span> todos.update(row.id, { done: 1 });
+<span class="k">await</span> todos.delete(row.id);
+
+<span class="k">const</span> result = <span class="k">await</span> db.query(
+  <span class="s">'SELECT count(*) AS n FROM todos WHERE done = ?'</span>,
+  [1],
+);</code></pre>
+          </div>
+          <p class="code-note" data-note-for="panel-curl">Requests are accepted from this machine only: pages on localhost, scripts and the command line.</p>
+          <p class="code-note" data-note-for="panel-js" hidden>Browsers can import the client by URL. For Node, copy <code>public/client.js</code> into your project.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Run it, then the liquid wordmark -->
+    <section class="start" id="start" data-theme="dark" aria-labelledby="start-title">
+      <div class="wrap">
+        <h2 id="start-title" class="start-title" data-decode>Start it once. Every project on this machine can use it.</h2>
+
+        <ol class="steps">
+          <li>
+            <span class="step-n">01</span>
+            <h3>Check Node</h3>
+            <div class="cmd cmd-dark"><code><span class="cmd-prompt" aria-hidden="true">$</span> node --version</code><button class="copy" type="button" data-copy="node --version" aria-label="Copy node --version"><svg width="16" height="16" aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+            <p>Feathre needs version 24 or newer.</p>
+          </li>
+          <li>
+            <span class="step-n">02</span>
+            <h3>Start the server</h3>
+            <div class="cmd cmd-dark"><code><span class="cmd-prompt" aria-hidden="true">$</span> npx feathre</code><button class="copy" type="button" data-copy="npx feathre" aria-label="Copy npx feathre"><svg width="16" height="16" aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+            <p>npm downloads it the first time. <code>npm install -g feathre</code> keeps a <code>feathre</code> command on your machine.</p>
+          </li>
+          <li>
+            <span class="step-n">03</span>
+            <h3>Open the dashboard</h3>
+            <div class="cmd cmd-dark"><code>http://localhost:4477</code><button class="copy" type="button" data-copy="http://localhost:4477" aria-label="Copy http://localhost:4477"><svg width="16" height="16" aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+            <p>Create a database, add a table, and point your project at it.</p>
+          </li>
+        </ol>
+
+        <div class="options">
+          <table>
+            <caption>Options</caption>
+            <thead><tr><th scope="col">Flag</th><th scope="col">Environment</th><th scope="col">Default</th></tr></thead>
+            <tbody>
+              <tr><td><code>--port</code>, <code>-p</code></td><td><code>FEATHRE_PORT</code></td><td>4477</td></tr>
+              <tr><td><code>--data</code>, <code>-d</code></td><td><code>FEATHRE_DATA</code></td><td>~/.feathre/data</td></tr>
+              <tr><td class="none">None</td><td><code>FEATHRE_ORIGINS</code></td><td>None. Comma-separated origins, or <code>*</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="liquid" aria-hidden="true">
+        <canvas class="liquid-canvas"></canvas>
+        <p class="liquid-fallback"><svg class="feather" width="1em" height="1em"><use href="#i-feather"/></svg>Feathre</p>
+      </div>
+
+      <footer class="wrap foot">
+        <a class="brand" href="#top">
+          <svg class="feather" width="20" height="20" aria-hidden="true"><use href="#i-feather"/></svg>
+          <span>Feathre 0.1.0</span>
+        </a>
+        <p>A small local database service for your own projects. SQLite underneath, through Node’s built-in <code>node:sqlite</code>.</p>
+        <nav class="foot-links" aria-label="Footer">
+          <a href="#dashboard">Dashboard</a>
+          <a href="#inside">Inside</a>
+          <a href="#api">API</a>
+          <a href="#start">Run it</a>
+        </nav>
+      </footer>
+    </section>
+  </main>
+
+  <p class="sr-only" role="status" aria-live="polite" id="live"></p>
+</body>
+</html>

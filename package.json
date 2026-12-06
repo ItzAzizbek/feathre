@@ -1,0 +1,44 @@
+{
+  "name": "feathre",
+  "version": "0.1.0",
+  "description": "A small local database service for your own projects. Dashboard, REST API and SQLite files, with no dependencies.",
+  "type": "module",
+  "license": "MIT",
+  "author": "vazulies",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ItzAzizbek/feathre.git"
+  },
+  "homepage": "https://github.com/ItzAzizbek/feathre#readme",
+  "bugs": {
+    "url": "https://github.com/ItzAzizbek/feathre/issues"
+  },
+  "keywords": [
+    "sqlite",
+    "database",
+    "local",
+    "rest",
+    "api",
+    "dashboard",
+    "zero-dependency"
+  ],
+  "bin": {
+    "feathre": "server.js"
+  },
+  "exports": {
+    ".": "./public/client.js"
+  },
+  "files": [
+    "server.js",
+    "lib/",
+    "public/"
+  ],
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test test/"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
